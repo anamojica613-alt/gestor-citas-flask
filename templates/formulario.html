@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% from 'iconos.html' import icono %}
+{% block titulo %}{{ 'Editar cita' if editando else 'Nueva cita' }}{% endblock %}
+{% macro error(campo) %}{% if errores[campo] %}<span class="error">{{ icono('alerta', 15) }} {{ errores[campo] }}</span>{% endif %}{% endmacro %}
+{% block contenido %}
+<a href="{{ url_for('inicio') }}" class="volver">{{ icono('flecha-izq', 18) }} Volver a la agenda</a>
+<header class="encabezado">
+  <div>
+    <p class="saludo">{{ 'Cita #' ~ datos.id if editando else 'Agendar' }}</p>
+    <h1>{{ 'Editar cita' if editando else 'Nueva cita' }}</h1>
+  </div>
+</header>
+
+<form method="post" class="tarjeta formulario" novalidate>
+  {% if errores %}
+    <div class="aviso aviso-error">{{ icono('alerta') }} Revisa los campos marcados para continuar.</div>
+  {% endif %}
+
+  <fieldset>
+    <legend>{{ icono('usuario', 18) }} Paciente</legend>
+    <div class="fila">
+      <label class="{{ 'invalido' if errores.paciente }}">Nombre completo
+        <input name="paciente" value="{{ datos.paciente }}" placeholder="Ej: María Fernanda López" autofocus>
+        {{ error('paciente') }}
+      </label>
+      <label class="{{ 'invalido' if errores.telefono }}">Celular
+        <input name="telefono" value="{{ datos.telefono }}" placeholder="300 123 4567" inputmode="tel">
+        {{ error('telefono') }}
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ icono('diente', 18) }} Servicio</legend>
+    <div class="servicios {{ 'invalido' if errores.servicio }}">
+      {% for nombre, s in SERVICIOS.items() %}
+        <label class="servicio">
+          <input type="radio" name="servicio" value="{{ nombre }}" {{ 'checked' if datos.servicio == nombre }}>
+          <span class="servicio-caja">
+            <strong>{{ nombre }}</strong>
+            <small>{{ icono('reloj', 14) }} {{ s.minutos }} min · {{ s.precio | pesos }}</small>
+          </span>
+        </label>
+      {% endfor %}
+    </div>
+    {{ error('servicio') }}
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ icono('calendario', 18) }} Fecha y profesional</legend>
+    <div class="fila fila-3">
+      <label class="{{ 'invalido' if errores.profesional }}">Profesional
+        <select name="profesional">
+          <option value="">Selecciona…</option>
+          {% for p in PROFESIONALES %}<option {{ 'selected' if datos.profesional == p }}>{{ p }}</option>{% endfor %}
+        </select>
+        {{ error('profesional') }}
+      </label>
+      <label class="{{ 'invalido' if errores.fecha }}">Fecha
+        <input type="date" name="fecha" value="{{ datos.fecha }}" {% if not editando %}min="{{ hoy }}"{% endif %}>
+        {{ error('fecha') }}
+      </label>
+      <label class="{{ 'invalido' if errores.hora }}">Hora
+        <select name="hora">
+          <option value="">Selecciona…</option>
+          {% for h in range(8, 19) %}{% for m in ['00', '15', '30', '45'] %}
+            {% set valor = '%02d' % h ~ ':' ~ m %}
+            <option value="{{ valor }}" {{ 'selected' if datos.hora == valor }}>{{ valor | hora_12 }}</option>
+          {% endfor %}{% endfor %}
+        </select>
+        {{ error('hora') }}
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ icono('nota', 18) }} Detalles</legend>
+    <div class="fila">
+      <label>Estado
+        <select name="estado">
+          {% for e in ESTADOS %}<option value="{{ e }}" {{ 'selected' if datos.estado == e }}>{{ e | capitalize }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Notas <small class="opcional">(opcional)</small>
+        <input name="notas" value="{{ datos.notas }}" maxlength="300" placeholder="Alergias, síntomas, observaciones…">
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="acciones">
+    <a href="{{ url_for('inicio') }}" class="btn btn-secundario">Cancelar</a>
+    <button class="btn btn-primario">{{ icono('check', 18) }} {{ 'Guardar cambios' if editando else 'Agendar cita' }}</button>
+  </div>
+</form>
+{% endblock %}

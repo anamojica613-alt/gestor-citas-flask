@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% from 'iconos.html' import icono %}
+{% block titulo %}Agenda{% endblock %}
+{% block contenido %}
+<header class="encabezado">
+  <div>
+    <p class="saludo">{{ hoy | fecha_larga }} · {{ hoy[8:10] }}/{{ hoy[5:7] }}/{{ hoy[:4] }}</p>
+    <h1>Agenda de citas</h1>
+  </div>
+  <a href="{{ url_for('nueva_cita') }}" class="btn btn-primario">{{ icono('mas', 18) }} Nueva cita</a>
+</header>
+
+<section class="resumen">
+  <article class="stat">
+    <span class="stat-icono azul">{{ icono('calendario', 22) }}</span>
+    <div><small>Citas hoy</small><strong>{{ resumen.hoy }}</strong></div>
+  </article>
+  <article class="stat">
+    <span class="stat-icono ambar">{{ icono('reloj', 22) }}</span>
+    <div><small>Por confirmar</small><strong>{{ resumen.pendientes }}</strong></div>
+  </article>
+  <article class="stat">
+    <span class="stat-icono violeta">{{ icono('usuarios', 22) }}</span>
+    <div><small>Esta semana</small><strong>{{ resumen.semana }}</strong></div>
+  </article>
+  <article class="stat">
+    <span class="stat-icono verde">{{ icono('dinero', 22) }}</span>
+    <div><small>Ingresos estimados hoy</small><strong>{{ resumen.ingresos_hoy | pesos }}</strong></div>
+  </article>
+</section>
+
+<form class="filtros" method="get">
+  {# Botón invisible: al presionar Enter en el buscador se conserva el periodo actual #}
+  <button class="solo-lectores" name="periodo" value="{{ filtros.periodo }}" tabindex="-1">Buscar</button>
+  <div class="segmentos" role="tablist">
+    {% for valor, texto in [('hoy', 'Hoy'), ('semana', 'Esta semana'), ('proximas', 'Próximas'), ('pasadas', 'Pasadas'), ('todas', 'Todas')] %}
+      <button name="periodo" value="{{ valor }}" class="{{ 'activo' if filtros.periodo == valor }}">{{ texto }}</button>
+    {% endfor %}
+  </div>
+  <div class="filtros-campos">
+    <label class="buscador">
+      {{ icono('buscar', 18) }}
+      <input type="search" name="q" value="{{ filtros.q }}" placeholder="Buscar paciente o teléfono">
+    </label>
+    <select name="estado" onchange="this.form.submit()" aria-label="Filtrar por estado">
+      <option value="">Todos los estados</option>
+      {% for e in ESTADOS %}<option value="{{ e }}" {{ 'selected' if filtros.estado == e }}>{{ e | capitalize }}</option>{% endfor %}
+    </select>
+    <select name="profesional" onchange="this.form.submit()" aria-label="Filtrar por profesional">
+      <option value="">Todo el equipo</option>
+      {% for p in PROFESIONALES %}<option {{ 'selected' if filtros.profesional == p }}>{{ p }}</option>{% endfor %}
+    </select>
+    <input type="hidden" name="periodo" value="{{ filtros.periodo }}">
+  </div>
+</form>
+
+{% if agenda %}
+  <p class="conteo">{{ total }} cita{{ 's' if total != 1 }}</p>
+  {% for fecha, citas in agenda.items() %}
+    <section class="dia">
+      <h2>{{ icono('calendario', 18) }} {{ fecha | fecha_larga }} <span>{{ citas | length }}</span></h2>
+      <ul class="citas">
+        {% for c in citas %}
+        <li class="cita estado-{{ c.estado }}">
+          <div class="cita-hora">
+            <strong>{{ c.hora | hora_12 }}</strong>
+            <small>{{ SERVICIOS[c.servicio].minutos }} min</small>
+          </div>
+          <div class="cita-info">
+            <h3>{{ c.paciente }}</h3>
+            <p>
+              <span>{{ icono('diente', 15) }} {{ c.servicio }}</span>
+              <span>{{ icono('estetoscopio', 15) }} {{ c.profesional }}</span>
+              <span>{{ icono('telefono', 15) }} {{ c.telefono[:3] }} {{ c.telefono[3:6] }} {{ c.telefono[6:] }}</span>
+            </p>
+            {% if c.notas %}<p class="cita-nota">{{ icono('nota', 15) }} {{ c.notas }}</p>{% endif %}
+          </div>
+          <form method="post" action="{{ url_for('cambiar_estado', id_cita=c.id) }}" class="cita-estado">
+            <select name="estado" onchange="this.form.submit()" class="badge badge-{{ c.estado }}" aria-label="Cambiar estado de la cita">
+              {% for e in ESTADOS %}<option value="{{ e }}" {{ 'selected' if c.estado == e }}>{{ e | capitalize }}</option>{% endfor %}
+            </select>
+          </form>
+          <div class="cita-acciones">
+            <a href="{{ url_for('editar_cita', id_cita=c.id) }}" class="btn-icono" title="Editar" aria-label="Editar cita de {{ c.paciente }}">{{ icono('editar', 18) }}</a>
+            <form method="post" action="{{ url_for('eliminar_cita', id_cita=c.id) }}" onsubmit="return confirm('¿Eliminar la cita de {{ c.paciente }}? Esta acción no se puede deshacer.')">
+              <button class="btn-icono peligro" title="Eliminar" aria-label="Eliminar cita de {{ c.paciente }}">{{ icono('basura', 18) }}</button>
+            </form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+{% else %}
+  <div class="vacio">
+    <span class="vacio-icono">{{ icono('vacio', 36) }}</span>
+    <h2>No hay citas con estos filtros</h2>
+    <p>Prueba cambiando el periodo o agenda una nueva cita.</p>
+    <a href="{{ url_for('nueva_cita') }}" class="btn btn-primario">{{ icono('mas', 18) }} Nueva cita</a>
+  </div>
+{% endif %}
+{% endblock %}

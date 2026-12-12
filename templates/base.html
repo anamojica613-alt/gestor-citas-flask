@@ -1,0 +1,40 @@
+{% from 'iconos.html' import icono %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}Agenda{% endblock %} · Sonría Clínica Dental</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='7' fill='%230f766e'/><path d='M8.6 5.5c-1.8 0-3.1 1.4-3.1 3.4 0 1.8.7 2.8 1.1 4.2.5 1.7.6 5.6 2.2 5.6 1.4 0 1.2-3.7 3.2-3.7s1.8 3.7 3.2 3.7c1.6 0 1.7-3.9 2.2-5.6.4-1.4 1.1-2.4 1.1-4.2 0-2-1.3-3.4-3.1-3.4-1.4 0-2.1.8-3.4.8s-2-.8-3.4-.8Z' fill='none' stroke='white' stroke-width='1.5'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <aside class="lateral">
+    <a href="{{ url_for('inicio') }}" class="marca">
+      <span class="marca-icono">{{ icono('diente', 22) }}</span>
+      <span>Sonría<small>Clínica dental</small></span>
+    </a>
+    <nav>
+      <a href="{{ url_for('inicio') }}" class="{{ 'activo' if request.endpoint == 'inicio' }}">{{ icono('calendario') }} Agenda</a>
+      <a href="{{ url_for('nueva_cita') }}" class="{{ 'activo' if request.endpoint == 'nueva_cita' }}">{{ icono('mas') }} Nueva cita</a>
+    </nav>
+    <div class="lateral-pie">
+      <span class="avatar">R</span>
+      <div><strong>Recepción</strong><small>Sede Laureles</small></div>
+    </div>
+  </aside>
+
+  <main class="contenido">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for tipo, mensaje in mensajes %}
+        <div class="aviso aviso-{{ tipo }}" role="status">{{ icono('check' if tipo == 'exito' else 'alerta') }} {{ mensaje }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+    <footer class="pie">Proyecto de portafolio · Python, Flask y SQLite</footer>
+  </main>
+</body>
+</html>
