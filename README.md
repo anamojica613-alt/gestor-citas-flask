@@ -1,6 +1,6 @@
 # 🦷 Sonría: gestor de citas para clínica dental
 
-**🔗 Demo en vivo:** https://gestor-citas-ana-seven.vercel.app
+**🔗 Demo en vivo:** https://gestor-citas-ana.vercel.app
 
 
 Aplicación web para que la recepción de una clínica dental administre su agenda. Hecha con **Python + Flask + SQLite**.
